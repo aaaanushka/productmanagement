@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Product Management System</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f8;
+            margin: 40px;
+        }
+
+        h2 {
+            color: #2c3e50;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            width: 500px;
+            border-radius: 6px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+        }
+
+        input {
+            width: 95%;
+            padding: 8px;
+            margin: 6px 0;
+        }
+
+        button {
+            padding: 8px 14px;
+            margin: 6px 4px;
+            background-color: #3498db;
+            border: none;
+            color: white;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        button:hover {
+            background-color: #2980b9;
+        }
+
+        table {
+            margin-top: 20px;
+            border-collapse: collapse;
+            width: 100%;
+            background: white;
+        }
+
+        th, td {
+            padding: 10px;
+            border: 1px solid #ccc;
+            text-align: center;
+        }
+
+        th {
+            background-color: #ecf0f1;
+        }
+
+        .delete-btn {
+            background-color: #e74c3c;
+        }
+
+        .delete-btn:hover {
+            background-color: #c0392b;
+        }
+    </style>
+</head>
+
+<body>
+
+<h2>🛒 Product Management System</h2>
+
+<div class="card">
+    <h3>Add / Update Product</h3>
+
+    <input type="number" id="id" placeholder="Product ID (for update)">
+    <input type="text" id="title" placeholder="Product Name">
+    <input type="number" id="author" placeholder="Price">
+
+    <button onclick="addProduct()">Add Product</button>
+    <button onclick="updateProduct()">Update Product</button>
+</div>
+
+<br>
+
+<button onclick="loadProducts()">Load Products</button>
+
+<table>
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>Product Name</th>
+        <th>Price (₹)</th>
+        <th>Delete</th>
+    </tr>
+    </thead>
+    <tbody id="productTable"></tbody>
+</table>
+
+<script>
+    // Backend remains SAME
+    const API = "http://localhost:8081/books";
+
+    function loadProducts() {
+        fetch(API)
+            .then(res => res.json())
+            .then(data => {
+                let table = "";
+                data.forEach(p => {
+                    table += `
+                        <tr>
+                            <td>${p.id}</td>
+                            <td>${p.title}</td>
+                            <td>₹ ${p.author}</td>
+                            <td>
+                                <button class="delete-btn" onclick="deleteProduct(${p.id})">
+                                    Delete
+                                </button>
+                            </td>
+                        </tr>`;
+                });
+                document.getElementById("productTable").innerHTML = table;
+            });
+    }
+
+    function addProduct() {
+        fetch(API, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                title: document.getElementById("title").value,
+                author: document.getElementById("author").value
+            })
+        }).then(loadProducts);
+    }
+
+    function updateProduct() {
+        let id = document.getElementById("id").value;
+        fetch(API + "/" + id, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                title: document.getElementById("title").value,
+                author: document.getElementById("author").value
+            })
+        }).then(loadProducts);
+    }
+
+    function deleteProduct(id) {
+        fetch(API + "/" + id, { method: "DELETE" })
+            .then(loadProducts);
+    }
+</script>
+
+</body>
+</html>
